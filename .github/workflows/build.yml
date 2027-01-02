@@ -3,7 +3,8 @@ on:
   workflow_dispatch:
   push:
 env:
-  GODOT: "4.6"
+  GODOT: "4.7.2"
+  SERIES: "4.7"
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -14,7 +15,10 @@ jobs:
           distribution: temurin
           java-version: "17"
       - name: Unzip project
-        run: unzip -o -q survival-island.zip -d game
+        run: |
+          zip=$(ls survival-island.zip game.zip 2>/dev/null | head -n 1)
+          test -n "$zip" || { echo "::error::survival-island.zip is not in the repository"; exit 1; }
+          unzip -o -q "$zip" -d game
       - name: Download Godot and templates
         run: |
           base=https://github.com/godotengine/godot-builds/releases/download/$GODOT-stable
@@ -49,7 +53,7 @@ jobs:
       - name: Editor settings
         run: |
           mkdir -p $HOME/.config/godot
-          cat > $HOME/.config/godot/editor_settings-$GODOT.tres <<EOF
+          cat > $HOME/.config/godot/editor_settings-$SERIES.tres <<EOF
           [gd_resource type="EditorSettings" format=3]
 
           [resource]
